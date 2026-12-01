@@ -34,7 +34,8 @@ object Versions {
 object Drive {
     private val folderRegex = Regex("""(?:folders/|[?&]id=)([A-Za-z0-9_-]{10,})""")
     private val bareId = Regex("""[A-Za-z0-9_-]{20,}""")
-    private val verRegex = Regex("""^(.*?)[_\- ]+(?:[vV](\d+(?:\.\d+)*)|(\d+(?:\.\d+)+))$""")
+    private val vTok = Regex("""(?:^|[_\- ]+)[vV](\d+(?:\.\d+)*)(?=$|[_\- ])""")
+    private val dotTok = Regex("""(?:^|[_\- ]+)(\d+(?:\.\d+)+)(?=$|[_\- ])""")
     private val imageExt = setOf("png", "jpg", "jpeg", "webp")
 
     fun folderId(link: String): String? {
@@ -44,8 +45,11 @@ object Drive {
     }
 
     private fun parse(base: String): Pair<String, String> {
-        val m = verRegex.find(base) ?: return base to ""
-        return m.groupValues[1] to m.groupValues[2].ifEmpty { m.groupValues[3] }
+        val m = vTok.find(base) ?: dotTok.find(base) ?: return base to ""
+        val before = base.substring(0, m.range.first)
+        val after = base.substring(m.range.last + 1).trimStart('_', '-', ' ')
+        val name = listOf(before, after).filter { it.isNotBlank() }.joinToString(" ")
+        return name to m.groupValues[1]
     }
 
     private fun norm(s: String) = s.lowercase().replace(Regex("""[_\-\s]+"""), " ").trim()
