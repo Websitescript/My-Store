@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Change this one line to rename the app (launcher name + home page title) -->
-    <string name="app_name">AppHub</string>
-</resources>
