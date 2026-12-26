@@ -15,6 +15,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Unpack project zip (if the repo holds one)
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do
+            echo "Unpacking $z"
+            mkdir -p "_unzipped/${z%.zip}"
+            unzip -qo "$z" -d "_unzipped/${z%.zip}"
+          done
       - name: Find the project folder
         id: p
         run: |
